@@ -26,6 +26,7 @@
             "timeout": "",
           },
           "override_dialer": {},
+          "override_endpoint": {},
           "override_tls": {},
           "override_anytls": {}
         }
@@ -55,6 +56,7 @@
           "http_client": "", // or {}
           "update_interval": "",
           "override_dialer": {},
+          "override_endpoint": {},
           "override_tls": {},
 
           "override_anytls": {},
@@ -111,11 +113,15 @@
 
 ##### override_dialer
 
-覆写订阅内容的拨号字段, 参阅 [拨号字段覆写](/zh/configuration/provider/override_dialer/)。
+覆写订阅内容中出站和受支持客户端端点的拨号字段，参阅 [拨号字段覆写](/zh/configuration/provider/override_dialer/)。
+
+##### override_endpoint
+
+覆写订阅内容中受支持客户端端点的端点字段，参阅 [端点字段覆写](/zh/configuration/provider/override_endpoint/)。
 
 ##### override_tls
 
-覆写订阅内容的 TLS 字段, 参阅 [TLS 字段覆写](/zh/configuration/provider/override_tls/)。
+覆写订阅内容中出站的 TLS 字段（不作用于端点），参阅 [TLS 字段覆写](/zh/configuration/provider/override_tls/)。
 
 ### 本地字段
 
