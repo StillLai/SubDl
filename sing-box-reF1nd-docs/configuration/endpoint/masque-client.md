@@ -118,7 +118,15 @@ Required for HTTP/3.
 
 Optional list of static tunnel IP prefixes (for example `10.0.0.2/24` or `172.16.0.2/32`).
 
-When configured, the client uses these addresses directly once the tunnel is established, skips `ADDRESS_REQUEST`, and ignores server `ADDRESS_ASSIGN` and `ADDRESS_REQUEST` capsules.
+In standard CONNECT-IP mode (`warp.enabled` is `false`, at most one IPv4 and one IPv6 prefix):
+
+- When omitted or empty, the client performs standard wildcard `ADDRESS_REQUEST` negotiation and receives dynamic or server-reserved host addresses (`/32` or `/128`).
+- When configured, the client sends explicit RFC 9484 `ADDRESS_REQUEST` host entries (for example `10.80.1.8/32` while preserving the local interface prefix `10.80.1.8/24`) and waits for the server to confirm every configured address before enabling the tunnel device.
+- If the server account has a matching `users[].address` reservation, or has no reservation for that family and the requested IP is assignable and currently unoccupied in the server's pool (not reserved for another user), the server adopts the requested IP.
+- If any requested address is rejected, occupied, reserved for another user, out of range, or assigned a different IP (such as by an official server that ignores explicit requests), the client fails without falling back to another IP or downgrading HTTP versions, and retries with reconnect backoff.
+- Configuring only one IP family enables only that family locally even when the server is dual-stack; configuring both IPv4 and IPv6 requires both families to be confirmed.
+
+In Cloudflare WARP mode (`warp.enabled` is `true`), `address` remains purely static: the client configures these addresses immediately once the tunnel is established, skips `ADDRESS_REQUEST`, and ignores server address capsules.
 
 ### advertise_routes
 
@@ -159,12 +167,33 @@ You can register a device and print a ready-to-use `masque-client` endpoint JSON
 sing-box generate warp-masque --accept-tos
 ```
 
-For HTTP/2 (`--version 2`), IPv6 outer endpoint (`--ipv6`), or Cloudflare Zero Trust (`--jwt <token>`):
+For HTTP/2 (`--version 2`), IPv6 outer endpoint (`--ipv6`), WARP+ license (`--license <key>`), or Cloudflare Zero Trust (`--jwt <token>`, mutually exclusive with `--license`):
 
 ```bash
 sing-box generate warp-masque --version 2 --accept-tos
+sing-box generate warp-masque --license <warp-plus-license> --accept-tos
 sing-box generate warp-masque --jwt <team-jwt> --name MyDevice --accept-tos
 ```
+
+By default registration is stateless. Pass `--account-file <path>` (saved with `0600` permissions on Unix and an owner-only protected DACL on Windows) to persist `device_id`, management `token`, and client private key so you can reuse the device later without creating a new registration:
+
+```bash
+# Register and save credentials
+sing-box generate warp-masque --account-file warp.json --accept-tos
+
+# Reuse saved account to switch to HTTP/2, IPv6, bind/change WARP+ license, or rename
+sing-box generate warp-masque --account-file warp.json --version 2
+sing-box generate warp-masque --account-file warp.json --ipv6
+sing-box generate warp-masque --account-file warp.json --license <warp-plus-license> --name MyDevice
+
+# Rotate device key (or switch an existing WireGuard account file to MASQUE)
+sing-box generate warp-masque --account-file warp.json --re-enroll
+
+# Unregister the device on Cloudflare and delete the local account file
+sing-box generate warp-masque --account-file warp.json --delete
+```
+
+`stdout` prints the endpoint configuration containing the client private key; the optional `--account-file` additionally stores the Cloudflare management bearer token—keep both confidential. If a fresh registration fails during MASQUE enrollment after the initial device is created, the saved account file retains the valid initial WireGuard checkpoint and can be completed with `sing-box generate warp-masque --account-file <path> --re-enroll`.
 
 ### tcp_congestion_control
 

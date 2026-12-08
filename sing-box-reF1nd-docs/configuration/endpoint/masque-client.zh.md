@@ -118,7 +118,15 @@ HTTP/3 需要 TLS。
 
 可选的静态隧道 IP 前缀列表（例如 `10.0.0.2/24` 或 `172.16.0.2/32`）。
 
-配置后，隧道建立成功将直接使用这些地址并跳过 `ADDRESS_REQUEST`，同时忽略服务端下发的 `ADDRESS_ASSIGN` 与 `ADDRESS_REQUEST` capsule。
+在标准 CONNECT-IP 模式（`warp.enabled` 为 `false`，每个地址族最多一个前缀）下：
+
+- 省略或设为 `[]` 时，客户端发送标准通配 `ADDRESS_REQUEST` 协商，自动接收动态或服务端通过 `users[].address` 保留的主机地址（`/32` 或 `/128`）。
+- 显式配置时，客户端会发送标准 RFC 9484 显式 `ADDRESS_REQUEST` 主机请求（例如本机配置 `10.80.1.8/24` 保留网段前缀和直连路由，线上请求 `10.80.1.8/32`），并在全部配置地址获得服务端精确确认后才启用本地设备。
+- 若服务端该账号配置了匹配的 `users[].address`，或未配置该族保留项且请求的 IP 在服务端同族池内可分配、当前未被占用、且不属于其他用户的保留地址，服务端会采用该 IP。
+- 若任一请求地址被拒绝、已占用、属于他人保留、越界或被服务端分配了其他 IP（例如连接不接受显式请求的官方服务端），客户端将直接报错并断开、不做退让且不触发 HTTP 版本回退，按重连退避重试。
+- 仅配置单栈地址时本地仅启用该地址族（即使服务端为双栈）；同时配置 IPv4 与 IPv6 时须双栈全部获批，不会降级为单栈。
+
+在 Cloudflare WARP 模式（`warp.enabled` 为 `true`）下，`address` 仍保持纯静态行为：隧道建立后立即启用配置地址、跳过 `ADDRESS_REQUEST` 并忽略服务端地址 capsule。
 
 ### advertise_routes
 
@@ -159,12 +167,33 @@ Cloudflare WARP MASQUE 兼容模式（基于 HTTP/3 或 HTTP/2 的 `cf-connect-i
 sing-box generate warp-masque --accept-tos
 ```
 
-支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）或 Cloudflare Zero Trust（`--jwt <token>`）：
+支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）、绑定 WARP+ 许可证（`--license <key>`）或 Cloudflare Zero Trust（`--jwt <token>`，与 `--license` 互斥）：
 
 ```bash
 sing-box generate warp-masque --version 2 --accept-tos
+sing-box generate warp-masque --license <warp-plus-license> --accept-tos
 sing-box generate warp-masque --jwt <team-jwt> --name MyDevice --accept-tos
 ```
+
+默认完全无状态、不落盘凭据。传入 `--account-file <path>`（Unix 上自动以 `0600` 权限保存，Windows 上使用仅限当前用户的受保护 DACL）可保存 `device_id`、管理 `token` 与客户端私钥，便于后续复用同一设备而不消耗新设备配额：
+
+```bash
+# 首次注册并保存凭据
+sing-box generate warp-masque --account-file warp.json --accept-tos
+
+# 复用已有设备切换 HTTP/2、IPv6、绑定/更换 WARP+ 许可证或修改设备名
+sing-box generate warp-masque --account-file warp.json --version 2
+sing-box generate warp-masque --account-file warp.json --ipv6
+sing-box generate warp-masque --account-file warp.json --license <warp-plus-license> --name MyDevice
+
+# 轮换设备密钥（或将已有 WireGuard 账号文件显式切换为 MASQUE）
+sing-box generate warp-masque --account-file warp.json --re-enroll
+
+# 从 Cloudflare 注销该设备并删除本地账号文件
+sing-box generate warp-masque --account-file warp.json --delete
+```
+
+`stdout` 输出的端点配置包含客户端私钥，`--account-file` 额外保存了 Cloudflare 管理 `token`，均须妥善保管。若首次注册在创建设备后、MASQUE enroll 阶段失败，账号文件会保留已注册的初始 WireGuard 检查点，可直接运行 `sing-box generate warp-masque --account-file <path> --re-enroll` 完成切换。
 
 ### tcp_congestion_control
 
