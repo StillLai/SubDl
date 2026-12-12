@@ -71,6 +71,9 @@ sing-box api ebpf --url http://127.0.0.1:9090 --deep
   缺失测量不等于零。
 - 内核 release 事件丢失、用户空间队列溢出和 reader 失败是不同情况，
   应保留报告，不要统一归因于 map 损坏。
+- `recovery.cgroupReclaim` 存在时，报告已关闭套接字的扫描量、回收量、
+  跳过次数、失败次数和当前回收压力。字段组缺失不等于测量为零；
+  上次跳过原因属于历史记录，压力模式表示正在加快维护，不一定发生丢包。
 - UDP 队列丢包增加表示队列压力。队列按字节限制：
   每会话 208 KiB、每个 eBPF UDP NAT service 共 32 MiB，无需用户调参。
 - `sendBusyDrops` 统计 socket 压力下丢弃的回复，

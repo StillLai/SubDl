@@ -80,6 +80,10 @@ the selected fallback is failing.
 - Kernel release-event loss, userspace queue overflow and reader failure are
   separate conditions. Preserve the report rather than grouping them all as
   map corruption.
+- `recovery.cgroupReclaim`, when present, reports released-socket scan work,
+  reclaimed sockets, skipped scans, failures and current reclaim pressure.
+  A missing group is not a measured zero. The last skip reason is historical;
+  pressure mode indicates accelerated maintenance, not necessarily packet loss.
 - Increasing UDP queue drops indicate queue pressure. Queues are byte-limited:
   208 KiB per session and 32 MiB per eBPF UDP NAT service, without user tuning.
 - `sendBusyDrops` counts replies dropped under socket pressure;
