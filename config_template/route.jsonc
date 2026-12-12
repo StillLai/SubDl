@@ -111,7 +111,7 @@
         "mode": "or",
         "rules": [
           {"ip_is_private": true},
-          {"rule_set": ["geosite/private", "geoip/private"]},
+          {"rule_set": ["geosite-private", "geoip-private"]},
           {"port": 3389}
         ],
         "outbound": "🎯 全球直连"
@@ -144,7 +144,7 @@
         "mode": "and",
         "rules": [
           {"clash_mode": "AlwAds", "invert": true},
-          {"rule_set": ["custom_whitelist", "geosite/amazon", "geosite/amazon@ads"], "invert": true},
+          {"rule_set": ["custom_whitelist", "geosite-amazon", "geosite-amazon@ads"], "invert": true},
           {"rule_set": ["ads", "custom_block", "WebRTC"]}
         ],
         "action": "reject"
@@ -153,7 +153,7 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/icbc", "geosite/ccb", "geosite/abc", "geosite/boc", "BOCOM", "geosite/cmb"]},
+          {"rule_set": ["geosite-icbc", "geosite-ccb", "geosite-abc", "geosite-boc", "BOCOM", "geosite-cmb"]},
           {"package_name": ["com.icbc", "com.chinamworld.main", "com.android.bankabc", "com.chinamworld.bocmbci", "com.bankcomm.Bankcomm", "com.cmbchina.ccd.pluto.cmbActivity", "cmb.pb", "com.yadea.smartmoto"]},
           {"domain_suffix": ["yadeaiot.com.cn"]}
         ],
@@ -172,7 +172,7 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/category-game-accelerator-cn"]},
+          {"rule_set": ["geosite-category-game-accelerator-cn"]},
           {"process_name": ["Steamcommunity_302.exe"]}
         ],
         "outbound": "🎯 全球直连"
@@ -181,21 +181,21 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/steam"]},
+          {"rule_set": ["geosite-steam"]},
           {"package_name": ["com.valvesoftware.android.steam.community"]},
           {"process_path_regex": [".+?\\\\Steam(?:\\\\[^\\\\]+)*\\\\[^\\\\]*[Ss]team[^\\\\]*\\.exe"]}
         ],
         "outbound": "🎮 Steam"
       },
       { // Epic Games
-        "rule_set": ["geosite/epicgames"],
+        "rule_set": ["geosite-epicgames"],
         "outbound": "🎁 Epic"
       },
       { // 育碧
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/ubisoft"]},
+          {"rule_set": ["geosite-ubisoft"]},
           {"process_path_regex": [".+?\\\\Ubisoft\\\\Ubisoft Game Launcher(?: Core)?(?:\\\\[^\\\\]+)*\\\\[^\\\\]+\\.exe"]}
         ],
         "outbound": "🌀 育碧"
@@ -205,7 +205,7 @@
         "outbound": "🔍 DNS测试"
       },
       { // 亚马逊
-        "rule_set": ["geosite/amazon", "geosite/amazon@ads"],
+        "rule_set": ["geosite-amazon", "geosite-amazon@ads"],
         "outbound": "🅰️ 亚马逊"
       },
       { // Jav
@@ -219,7 +219,7 @@
         "outbound": "🔞 版权内容"
       },
       { // Tailscale
-        "rule_set": ["geosite/tailscale"],
+        "rule_set": ["geosite-tailscale"],
         "outbound": "🔗 Tailscale"
       },
       { // 微信
@@ -253,7 +253,7 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/douyin"]},
+          {"rule_set": ["geosite-douyin"]},
           {"package_name": ["com.ss.android.ugc.aweme"]}
         ],
         "outbound": "🎵 抖音"
@@ -266,24 +266,24 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/xiaohongshu"]},
+          {"rule_set": ["geosite-xiaohongshu"]},
           {"package_name": ["com.xingin.xhs"]}
         ],
         "outbound": "🍠 小红书"
       },
       { // GitHub
-        "rule_set": ["geosite/github"],
+        "rule_set": ["geosite-github"],
         "outbound": "🐱 GitHub"
       },
       { // YouTube
-        "rule_set": ["geosite/youtube"],
+        "rule_set": ["geosite-youtube"],
         "outbound": "📹 YouTube"
       },
       { // Netflix
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/netflix", "geoip/netflix"]},
+          {"rule_set": ["geosite-netflix", "geoip-netflix"]},
           {"package_name": ["com.netflix.mediaclient"]}
         ],
         "outbound": "🎥 Netflix"
@@ -292,7 +292,7 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/tiktok"]},
+          {"rule_set": ["geosite-tiktok"]},
           {"package_name": ["com.zhiliaoapp.musically"]}
         ],
         "outbound": "🎶 TikTok"
@@ -301,7 +301,7 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/spotify"]},
+          {"rule_set": ["geosite-spotify"]},
           {"package_name": ["com.spotify.music"]}
         ],
         "outbound": "💚 Spotify"
@@ -310,25 +310,25 @@
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/telegram", "geoip/telegram"]},
+          {"rule_set": ["geosite-telegram", "geoip-telegram"]},
           {"package_name": ["nekox.messenger", "org.telegram.messenger", "tw.nekomimi.nekogram", "xyz.nextalone.nagram"]}
         ],
         "outbound": "✈️ Telegram"
       },
       { // Twitter(X)
-        "rule_set": ["geosite/twitter", "geoip/twitter"],
+        "rule_set": ["geosite-twitter", "geoip-twitter"],
         "outbound": "🐦 Twitter(X)"
       },
       { // Facebook
-        "rule_set": ["geosite/facebook", "geoip/facebook"],
+        "rule_set": ["geosite-facebook", "geoip-facebook"],
         "outbound": "👍 Facebook"
       },
       { // Discord
-        "rule_set": ["geosite/discord"],
+        "rule_set": ["geosite-discord"],
         "outbound": "💬 Discord"
       },
       { // OpenAI
-        "rule_set": ["geosite/openai"],
+        "rule_set": ["geosite-openai"],
         "outbound": "🤖 OpenAI"
       },
       { // 小米
@@ -345,41 +345,41 @@
         "outbound": "🍎 Apple"
       },
       { // Microsoft
-        "rule_set": ["geosite/microsoft"],
+        "rule_set": ["geosite-microsoft"],
         "outbound": "🪟 Microsoft"
       },
       { // Cloudflare
-        "rule_set": ["geosite/cloudflare", "geoip/cloudflare"],
+        "rule_set": ["geosite-cloudflare", "geoip-cloudflare"],
         "outbound": "☁️ Cloudflare"
       },
       { // Google 服务
         "type": "logical",
         "mode": "or",
         "rules": [
-          {"rule_set": ["geosite/google", "geoip/google", "geosite/google-play"]},
+          {"rule_set": ["geosite-google", "geoip-google", "geosite-google-play"]},
           {"package_name": ["com.android.vending", "com.google.android.gms", "com.google.android.gsf", "com.google.android.onetimeinitializer"]}
         ],
         "outbound": "🇬 Google"
       },
       { // 国内网站
-        "rule_set": ["geosite/geolocation-cn", "custom_direct"],
+        "rule_set": ["geosite-geolocation-cn", "custom_direct"],
         "outbound": "🎯 全球直连"
       },
       { // 国内IP（排除海外）
         "type": "logical",
         "mode": "and",
         "rules": [
-          {"rule_set": ["geosite/geolocation-!cn", "custom_proxy"], "invert": true},
-          {"rule_set": ["geoip/cn"]}
+          {"rule_set": ["geosite-geolocation-!cn", "custom_proxy"], "invert": true},
+          {"rule_set": ["geoip-cn"]}
         ],
         "outbound": "🎯 全球直连"
       },
       { // 海外网站
-        "rule_set": ["geosite/geolocation-!cn", "custom_proxy"],
+        "rule_set": ["geosite-geolocation-!cn", "custom_proxy"],
         "outbound": "🚀 节点选择"
       },
       { // CN域名/IP
-        "rule_set": ["geosite/tld-cn", "GeositeCN", "geoip/cn"],
+        "rule_set": ["geosite-tld-cn", "GeositeCN", "geoip-cn"],
         "outbound": "🎯 全球直连"
       }
     ],
