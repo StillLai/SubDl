@@ -118,13 +118,25 @@ HTTP/3 需要 TLS。
 
 可选的静态隧道 IP 前缀列表（例如 `10.0.0.2/24` 或 `172.16.0.2/32`）。
 
-配置后，隧道建立成功将直接使用这些地址并跳过 `ADDRESS_REQUEST`，同时忽略服务端下发的 `ADDRESS_ASSIGN` 与 `ADDRESS_REQUEST` capsule。
+显式配置时，本地隧道设备会在 endpoint 启动阶段即使用这些地址创建并启动（`system` 为 `true` 时允许本机入站在隧道建连前直接监听该地址）。
+
+在标准 CONNECT-IP 模式（`warp.enabled` 为 `false`，每个地址族最多一个前缀）下：
+
+- 省略或设为 `[]` 时，客户端发送标准通配 `ADDRESS_REQUEST` 协商，自动接收动态或服务端通过 `users[].address` 保留的主机地址（`/32` 或 `/128`）。
+- 显式配置时，客户端会发送标准 RFC 9484 显式 `ADDRESS_REQUEST` 主机请求（例如本机配置 `10.80.1.8/24` 保留网段前缀和直连路由，线上请求 `10.80.1.8/32`）；本地设备在端点启动时配置，全部请求地址获得服务端精确确认后，会话才就绪并开始转发隧道流量、通告路由。
+- 若服务端该账号配置了匹配的 `users[].address`，或未配置该族保留项且请求的 IP 在服务端同族池内可分配、当前未被占用、且不属于其他用户的保留地址，服务端会采用该 IP。
+- 若任一请求地址被拒绝、已占用、属于他人保留、越界或被服务端分配了其他 IP（例如连接不接受显式请求的官方服务端），客户端将直接报错并断开、不做退让且不触发 HTTP 版本回退，按重连退避重试。
+- 仅配置单栈地址时本地仅启用该地址族（即使服务端为双栈）；同时配置 IPv4 与 IPv6 时须双栈全部获批，不会降级为单栈。
+
+在 Cloudflare WARP 模式（`warp.enabled` 为 `true`）下，`address` 仍保持纯静态行为：本地设备在端点启动时使用配置地址，WARP 隧道建立后直接使用这些地址转发流量、跳过 `ADDRESS_REQUEST` 并忽略服务端地址 capsule。
 
 ### advertise_routes
 
 向服务器声明的 IP 前缀列表。
 
 服务器会把发往这些前缀的流量路由到此 endpoint，并在此作为入站流量处理。
+
+在 Cloudflare WARP 模式下，显式配置 `version: 2` 时不允许设置 `advertise_routes`；省略 `version`（或 `0`）或设为 `3` 时允许配置，HTTP/3 会话正常发送，降级到（或在无 QUIC 构建下启动于）WARP HTTP/2 时跳过发送并输出警告日志。
 
 ### warp
 
@@ -133,9 +145,11 @@ Cloudflare WARP MASQUE 兼容模式（基于 HTTP/3 或 HTTP/2 的 `cf-connect-i
 当 `warp.enabled` 为 `true` 时：
 
 - 必须配置 `address` 和 `warp.private_key`；除非设置了 `tls.insecure: true` 或配置了 `tls.certificate_public_key_sha256` / `tls.certificate_sha256`，否则也必须配置 `warp.peer_public_key`。
-- 仅支持 `version` 为 `3`（默认）或 `2`，并自动禁用跨版本回退。
+- 仅支持 `version` 为 `0`（省略，默认按 `3` 解析）、`3` 或 `2`；WARP 绝不会回退到 HTTP/1 或标准 RFC 9484 HTTP/2。
+- 当 `version` 省略/`0` 或设为 `3` 且 `disable_version_fallback` 为 `false`（默认）时，HTTP/3 不可用会自动回退到**同端点**的 WARP HTTP/2（要求 `server`/`server_port` 同时支持 QUIC/UDP 与 WARP HTTP/2/TCP，例如 Cloudflare 的 `.2:443` 双协议端点）。已建连的 HTTP/2 会话保持稳定，待下次重连且退避到期或网络切换后重新探测 HTTP/3。设为 `disable_version_fallback: true` 可锁定纯 HTTP/3；显式 `version: 2` 始终锁定纯 WARP HTTP/2。
+- 在不包含 QUIC 的构建（`!with_quic`）中，省略 `version`（或设为 `0`）会无视 `disable_version_fallback` 自动落到 WARP HTTP/2；显式 `version: 3` 仍会报不支持 QUIC 错误。
 - 自动启用 TLS，默认 SNI 为 `consumer-masque.cloudflareclient.com`（Zero Trust 可通过 `tls.server_name` 覆写为 `zt-masque.cloudflareclient.com`）；默认 HTTP authority 为 `cloudflareaccess.com`（HTTP/2 为 `cloudflareaccess.com:443`），HTTP/3 默认路径为 `/`。
-- 不支持 `username`、`password`、系统 TLS 引擎（`apple` / `windows`）、`tls.reality`、HTTP/3 下的 `tls.utls` 以及 HTTP/2 下的 `advertise_routes`。
+- 不支持 `username`、`password`、系统 TLS 引擎（`apple` / `windows`）、`tls.reality`、`version` 省略/`0`/`3` 下的 `tls.utls` 以及显式 `version: 2` 下的 `advertise_routes`。
 
 #### warp.enabled
 
@@ -159,12 +173,35 @@ Cloudflare WARP MASQUE 兼容模式（基于 HTTP/3 或 HTTP/2 的 `cf-connect-i
 sing-box generate warp-masque --accept-tos
 ```
 
-支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）或 Cloudflare Zero Trust（`--jwt <token>`）：
+支持切换 HTTP/2（`--version 2`）、IPv6 外层端点（`--ipv6`）、绑定 WARP+ 许可证（`--license <key>`）或 Cloudflare Zero Trust（`--jwt <token>`，与 `--license` 互斥）：
 
 ```bash
 sing-box generate warp-masque --version 2 --accept-tos
+sing-box generate warp-masque --license <warp-plus-license> --accept-tos
 sing-box generate warp-masque --jwt <team-jwt> --name MyDevice --accept-tos
 ```
+
+默认完全无状态、不落盘凭据。传入 `--account-file <path>`（Unix 上自动以 `0600` 权限保存，Windows 上使用仅限当前用户的受保护 DACL）可保存 `device_id`、管理 `token` 与客户端私钥，便于后续复用同一设备而不消耗新设备配额：
+
+```bash
+# 首次注册并保存凭据
+sing-box generate warp-masque --account-file warp.json --accept-tos
+
+# 复用已有设备切换 HTTP/2、IPv6、绑定/更换 WARP+ 许可证或修改设备名
+sing-box generate warp-masque --account-file warp.json --version 2
+sing-box generate warp-masque --account-file warp.json --ipv6
+sing-box generate warp-masque --account-file warp.json --license <warp-plus-license> --name MyDevice
+
+# 轮换设备密钥（或将已有 WireGuard 账号文件显式切换为 MASQUE）
+sing-box generate warp-masque --account-file warp.json --re-enroll
+
+# 从 Cloudflare 注销该设备并删除本地账号文件
+sing-box generate warp-masque --account-file warp.json --delete
+```
+
+`stdout` 输出的端点配置包含客户端私钥，`--account-file` 额外保存了 Cloudflare 管理 `token`，均须妥善保管。若首次注册在创建设备后、MASQUE enroll 阶段失败，账号文件会保留已注册的初始 WireGuard 检查点，可直接运行 `sing-box generate warp-masque --account-file <path> --re-enroll` 完成切换。
+
+默认 `--version 3` 生成的 JSON 会显式写入 `"version": 3` 及注册 API 返回的 HTTP/3 端点（通常为 `.1`）。如需启用同端点 HTTP/3 → HTTP/2 自动回退，请将 `server` 和 `server_port` 改为同时支持 QUIC/UDP 与 WARP HTTP/2/TCP 的端点（例如 Consumer 的 `162.159.198.2` / `443` 或 Zero Trust 的 `162.159.197.2` / `443`，具体地址见 `stderr` 提示）；若还希望在无 QUIC 构建下自动降级到 WARP HTTP/2，可省略 `version` 或设为 `0`。
 
 ### tcp_congestion_control
 

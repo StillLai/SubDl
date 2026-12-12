@@ -133,7 +133,7 @@ The tag of the outbound to download the external UI.
 
 !!! question "Since sing-box 1.15.0"
 
-Update interval for the external UI. Automatic updates are disabled if empty.
+Update interval for the external UI. Disabled by default (omit this field or set to `0` / `0s` to disable automatic updates).
 
 The minimum interval is one hour.
 
