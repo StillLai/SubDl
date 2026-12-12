@@ -35,7 +35,7 @@
         "url": "https://ghfast.top/https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/sing-box-ruleset/fakeip-filter.srs",
         "update_interval": "6h"
       },
-      // MetaCubeX geosite / geoip（tag 即源站路径）
+      // geosite
       {
         "tag": [
           "geosite-amazon",
@@ -55,32 +55,40 @@
           "geosite-github",
           "geosite-youtube",
           "geosite-netflix",
-          "geoip-netflix",
           "geosite-tiktok",
           "geosite-spotify",
           "geosite-telegram",
-          "geoip-telegram",
           "geosite-twitter",
-          "geoip-twitter",
           "geosite-facebook",
-          "geoip-facebook",
           "geosite-discord",
           "geosite-openai",
           "geosite-cloudflare",
-          "geoip-cloudflare",
           "geosite-google-play",
           "geosite-google",
-          "geoip-google",
           "geosite-microsoft",
           "geosite-private",
-          "geoip-private",
           "geosite-geolocation-!cn",
           "geosite-geolocation-cn",
-          "geosite-tld-cn",
+          "geosite-tld-cn"
+        ],
+        "type": "remote",
+        "url": "https://ghfast.top/https://github.com/lyc8503/sing-box-rules/raw/refs/heads/rule-set-geosite/{tag}.srs",
+        "update_interval": "6h"
+      },
+      // geoip
+      {
+        "tag": [
+          "geoip-netflix",
+          "geoip-telegram",
+          "geoip-twitter",
+          "geoip-facebook",
+          "geoip-cloudflare",
+          "geoip-google",
+          "geoip-private",
           "geoip-cn"
         ],
         "type": "remote",
-        "url": "https://ghfast.top/https://github.com/CHIZI-0618/v2ray-rules-dat/raw/refs/heads/release/singbox_rule_set/{tag}.srs",
+        "url": "https://ghfast.top/https://github.com/lyc8503/sing-box-rules/raw/refs/heads/rule-set-geoip/{tag}.srs",
         "update_interval": "6h"
       }
     ],
