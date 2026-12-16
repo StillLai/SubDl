@@ -10,7 +10,7 @@
 
 #### on_demand
 
-Overrides the `on_demand` field on supported client endpoints in the provider: `wireguard`, `tailscale`, `masque-client`, `openvpn-client`, and `openconnect`.
+Overrides the `on_demand` field on supported client endpoints in the provider: `wireguard`, `tailscale`, `masque-client`, `openvpn-client`, `openconnect`, and `ikev2-client`.
 
 | Configuration | Effective value |
 | --- | --- |
