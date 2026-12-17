@@ -33,7 +33,7 @@
         "tag": "fakeip-filter",
         "type": "remote",
         // "url": "https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/sing-box-ruleset/fakeip-filter.srs",
-        "url": "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@refs/heads/sing-box-ruleset/fakeip-filter.srs",
+        "url": "https://fastly.jsdelivr.net/gh/DustinWin/ruleset_geodata@refs/heads/sing-box-ruleset/fakeip-filter.srs",
         "update_interval": "6h"
       },
       // geosite & geoip
@@ -82,7 +82,7 @@
         ],
         "type": "remote",
         // "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/sing/geo/{tag}.srs",
-        "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/{tag}.srs",
+        "url": "https://fastly.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/{tag}.srs",
         "update_interval": "6h"
       }
     ],
