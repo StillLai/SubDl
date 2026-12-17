@@ -1,5 +1,5 @@
 {
-  "$schema": "https://ghfast.top/https://github.com/StillLai/SubDl/raw/refs/heads/main/sing-box-reF1nd-docs/schema.json",
+  "$schema": "https://github.com/StillLai/SubDl/raw/refs/heads/main/sing-box-reF1nd-docs/schema.json",
   "inbounds": [
     {
       "type": "mixed",
