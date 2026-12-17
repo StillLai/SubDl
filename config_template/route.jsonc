@@ -32,10 +32,11 @@
       {
         "tag": "fakeip-filter",
         "type": "remote",
-        "url": "https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/sing-box-ruleset/fakeip-filter.srs",
+        // "url": "https://github.com/DustinWin/ruleset_geodata/raw/refs/heads/sing-box-ruleset/fakeip-filter.srs",
+        "url": "https://cdn.jsdelivr.net/gh/DustinWin/ruleset_geodata@refs/heads/sing-box-ruleset/fakeip-filter.srs",
         "update_interval": "6h"
       },
-      // geosite
+      // geosite & geoip
       {
         "tag": [
           "geosite/amazon",
@@ -69,15 +70,7 @@
           "geosite/private",
           "geosite/geolocation-!cn",
           "geosite/geolocation-cn",
-          "geosite/tld-cn"
-        ],
-        "type": "remote",
-        "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/sing/geo/{tag}.srs",
-        "update_interval": "6h"
-      },
-      // geoip
-      {
-        "tag": [
+          "geosite/tld-cn",
           "geoip/netflix",
           "geoip/telegram",
           "geoip/twitter",
@@ -88,7 +81,8 @@
           "geoip/cn"
         ],
         "type": "remote",
-        "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/sing/geo/{tag}.srs",
+        // "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/sing/geo/{tag}.srs",
+        "url": "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@refs/heads/sing/geo/{tag}.srs",
         "update_interval": "6h"
       }
     ],
